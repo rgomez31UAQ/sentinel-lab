@@ -1,0 +1,39 @@
+graph LR
+  subgraph LOCAL["Entorno local"]
+    PF["pfSense<br/>10.20.X.1"]
+    subgraph VLAN10["VLAN 10 MGMT"]
+      HV["hipervisor .5"]; SWA["switch .6"]; MPC["mgmt-pc .10"]
+    end
+    subgraph VLAN20["VLAN 20 CORPORATE"]
+      CC["corp-client01 .20"]; CF["corp-files .10"]
+    end
+    subgraph VLAN30["VLAN 30 DMZ"]
+      PX["dmz-proxy .10"]; AP["dmz-app .11"]
+    end
+    subgraph VLAN40["VLAN 40 ATTACK-LAB"]
+      KA["kali-attack .20"]
+    end
+    subgraph VLAN50["VLAN 50 TARGET-LAB"]
+      TJ["target-juice .20"]; TM["target-ms2 .30"]; TU["target-ubuntu .40"]
+    end
+    subgraph VLAN60["VLAN 60 SOC"]
+      WZ["soc-wazuh .10"]; SH["soc-shuffle .20"]
+    end
+    subgraph VLAN70["VLAN 70 IOT"]
+      IC["iot-cam01 .20"]
+    end
+    subgraph VLAN80["VLAN 80 GUEST"]
+      GD["guest-dev01"]
+    end
+    subgraph VLAN90["VLAN 90 BACKUP"]
+      BN["backup-nas .10"]
+    end
+  end
+  PF --- VLAN10 & VLAN20 & VLAN30 & VLAN40 & VLAN50 & VLAN60 & VLAN70 & VLAN80 & VLAN90
+  KA -->|solo escenario| TJ
+  KA -->|solo escenario| TM
+  TJ & TM & TU -->|1514/1515| WZ
+  WZ -->|nivel >= 10| SH
+  VLAN20 -->|80/443| VLAN30
+  VLAN70 & VLAN80 -->|80/443/53| INET["Internet"]
+  VLAN50 -.->|BLOQUEADO| INET

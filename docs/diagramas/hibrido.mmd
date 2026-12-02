@@ -1,0 +1,16 @@
+graph LR
+  subgraph L["Sitio local"]
+    M["MGMT 10.20.10.0/24"] --> PF["pfSense<br/>WireGuard 10.99.0.1"]
+    C["CORPORATE 10.20.20.0/24"] --> PF
+    S["SOC 10.20.60.0/24"] --> PF
+  end
+  PF ==>|"tunel WireGuard<br/>10.99.0.0/24<br/>UDP 51820"| WG["WireGuard<br/>10.99.0.2"]
+  subgraph O["OCI Always Free"]
+    WG --> NG["Nginx/Caddy TLS 443"]
+    NG --> APP["App demo"]
+    WG --> FW["ufw + fail2ban"]
+  end
+  NET["Internet"] -->|443/tcp| NG
+  M -.->|22 restringido| WG
+  WG -.->|PROHIBIDO| C
+  WG -.->|PROHIBIDO| S

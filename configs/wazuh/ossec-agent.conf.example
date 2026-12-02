@@ -1,0 +1,40 @@
+<!--
+  SENTINEL LAB — Agente Wazuh (plantilla saneada)
+  Reemplazar WAZUH_MANAGER_IP antes de usar. No contiene credenciales.
+-->
+<ossec_config>
+  <client>
+    <server>
+      <address>WAZUH_MANAGER_IP</address>
+      <port>1514</port>
+      <protocol>tcp</protocol>
+    </server>
+    <enrollment>
+      <enabled>yes</enabled>
+    </enrollment>
+  </client>
+
+  <syscheck>
+    <disabled>no</disabled>
+    <frequency>43200</frequency>
+    <directories check_all="yes" realtime="yes">/etc,/bin,/sbin,/boot</directories>
+    <directories check_all="yes" realtime="yes">/usr/bin,/usr/sbin</directories>
+    <ignore>/etc/mtab</ignore>
+    <ignore>/etc/hosts.deny</ignore>
+    <ignore>/etc/adjtime</ignore>
+    <ignore>/var/log/journal</ignore>
+  </syscheck>
+
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/auth.log</location>
+  </localfile>
+
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/syslog</location>
+  </localfile>
+
+  <!-- Respuesta activa deshabilitada en fase 1 -->
+  <!-- <active-response><disabled>no</disabled></active-response> -->
+</ossec_config>

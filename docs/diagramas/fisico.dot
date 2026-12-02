@@ -1,0 +1,17 @@
+digraph fisico {
+  rankdir=TB; node [shape=box, style="rounded,filled", fillcolor="#eef3fb", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=8];
+  ISP [label="Router ISP / NAT domestico"];
+  PF  [label="pfSense CE\nfirewall + Suricata", fillcolor="#fde8e8"];
+  SW  [label="Switch administrable\nVLAN 10-90 (trunk 802.1Q)"];
+  HV  [label="Hipervisor\nKVM/libvirt o Proxmox VE", fillcolor="#e8f5e9"];
+  ISP -> PF [label="WAN (DHCP)"];
+  PF -> SW [label="trunk 802.1Q"];
+  SW -> HV [label="trunk"];
+  B10 [label="vmbr10 MGMT"]; B20 [label="vmbr20 CORPORATE"]; B30 [label="vmbr30 DMZ"];
+  B40 [label="vmbr40 ATTACK-LAB"]; B50 [label="vmbr50 TARGET-LAB"]; B60 [label="vmbr60 SOC"];
+  B70 [label="vmbr70 IOT"]; B80 [label="vmbr80 GUEST"]; B90 [label="vmbr90 BACKUP"];
+  HV -> {B10 B20 B30 B40 B50 B60 B70 B80 B90};
+  CLOUD [label="VM cloud OCI\ndemo + VPN", fillcolor="#fff8e1"];
+  HV -> CLOUD [style=dashed, label="WireGuard"];
+}

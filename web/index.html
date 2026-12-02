@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SENTINEL LAB · Topología viva</title>
+<meta name="description" content="Recorrido interactivo por la topología, la política y las pruebas de SENTINEL LAB en Cisco Packet Tracer: 9 VLAN, perímetro ASA, NAT y túnel GRE.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="topbar">
+  <a class="brand" href="#inicio">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">SENTINEL<em>LAB</em></span>
+  </a>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#topologia">Topología</a>
+    <a href="#flujos">Flujos</a>
+    <a href="#escenarios">Escenarios</a>
+    <a href="#configuracion">Configuración</a>
+    <a href="#verificacion">Verificación</a>
+  </nav>
+  <button class="search-trigger" id="search-trigger" type="button" aria-label="Abrir búsqueda global (Ctrl K)">
+    <span class="search-glyph" aria-hidden="true">⌕</span>
+    <span class="search-text">Buscar</span>
+    <kbd>Ctrl K</kbd>
+  </button>
+  <div class="topbar-meta">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="top-status">10.20.0.0/16</span>
+  </div>
+</header>
+
+<dialog id="palette" class="palette" aria-label="Búsqueda global en SENTINEL LAB">
+  <div class="palette-box">
+    <div class="palette-input">
+      <span class="search-glyph" aria-hidden="true">⌕</span>
+      <input id="palette-input" type="search" placeholder="Dispositivo, VLAN, flujo, escenario, prueba o archivo…"
+             autocomplete="off" spellcheck="false" aria-controls="palette-results"
+             aria-label="Buscar en el laboratorio">
+      <kbd>Esc</kbd>
+    </div>
+    <div id="palette-results" class="palette-results" role="listbox" aria-label="Resultados"></div>
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> mover</span>
+      <span><kbd>Enter</kbd> abrir</span>
+      <span><kbd>Ctrl K</kbd> cerrar</span>
+    </div>
+  </div>
+</dialog>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <p class="eyebrow">Ingeniería en TI y Ciberseguridad · UAQ</p>
+      <h1>La red,<br><span>paquete a paquete.</span></h1>
+      <p class="lead">Nueve VLAN, un perímetro con estado y un túnel hasta la sede remota.
+        Este recorrido muestra dónde se decide cada paquete y qué prueba lo demuestra,
+        usando la topología real del proyecto en Cisco Packet Tracer.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#topologia">Abrir la topología</a>
+        <a class="btn" href="#flujos">Seguir un paquete</a>
+      </div>
+      <dl class="metrics" id="metrics"></dl>
+      <p class="hero-note">Sustituto simulado del diseño pfSense + Proxmox · ADR-013 · 12 enlaces de infraestructura</p>
+    </div>
+  </section>
+
+  <!-- TOPOLOGÍA -->
+  <section class="section" id="topologia">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">01 · Diseño</p>
+        <h2>Una topología, tres decisiones</h2>
+        <p class="section-lead">Un solo punto L3 interno (router-on-a-stick), un firewall que sólo filtra y
+          un borde que traduce. Toca cualquier dispositivo para ver su papel, sus interfaces y su archivo
+          de configuración.</p>
+      </header>
+
+      <div class="topo-layout">
+        <div class="topo-card">
+          <div class="topo-toolbar">
+            <div class="legend">
+              <span><i class="lg lg-router"></i>Router</span>
+              <span><i class="lg lg-fw"></i>Firewall</span>
+              <span><i class="lg lg-switch"></i>Switch</span>
+              <span><i class="lg lg-logical"></i>Túnel lógico</span>
+            </div>
+            <button class="ghost" id="topo-reset" type="button">Limpiar selección</button>
+          </div>
+          <div class="topo-canvas">
+            <svg id="topology" viewBox="0 0 900 690" role="img"
+                 aria-label="Topología SENTINEL LAB: R-ISP, SRV-INTERNET, R-EDGE, ASA, R-CORE, SW-CORE, cuatro switches de acceso, sede remota y túnel GRE."></svg>
+          </div>
+          <p class="caption">Los switches de acceso agrupan sus hosts: el detalle por VLAN está en la tabla inferior.
+            Los enlaces discontinuos representan relaciones lógicas, no cableado.</p>
+        </div>
+
+        <aside class="inspector" id="inspector" aria-live="polite">
+          <div class="inspector-empty" id="inspector-empty">
+            <p class="kicker">Inspector</p>
+            <h3>Selecciona un dispositivo</h3>
+            <p>Verás su función en la política, el direccionamiento de sus interfaces y el archivo que lo configura.</p>
+            <ul class="hints">
+              <li><b>R-CORE</b> decide el 90 % de los flujos.</li>
+              <li><b>R-EDGE</b> es el único que traduce.</li>
+              <li><b>ASA</b> no hace NAT a propósito.</li>
+            </ul>
+          </div>
+          <div class="inspector-body" id="inspector-body" hidden></div>
+        </aside>
+      </div>
+
+      <div class="table-block">
+        <div class="table-head">
+          <h3>Plan de direccionamiento</h3>
+          <p>Bloque 10.20.0.0/16 · una /24 por VLAN · gateway .1 en R-CORE</p>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>VLAN</th><th>Nombre</th><th>Red</th><th>Gateway</th><th>Switch</th><th>Hosts</th></tr></thead>
+            <tbody id="vlan-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="panel">
+          <h3>Publicación desde Internet</h3>
+          <p class="muted">NAT estático en R-EDGE. Nada de TARGET-LAB se publica.</p>
+          <ul class="pub-list" id="pub-list"></ul>
+        </div>
+        <div class="panel">
+          <h3>Redes del perímetro</h3>
+          <ul class="kv" id="transit-list">
+            <li><span>R-CORE ↔ ASA</span><b>10.20.255.0/30</b></li>
+            <li><span>ASA ↔ R-EDGE</span><b>198.51.100.0/30</b></li>
+            <li><span>R-EDGE ↔ R-ISP</span><b>200.1.1.0/30</b></li>
+            <li><span>R-ISP ↔ R-SUCURSAL</span><b>200.1.1.8/30</b></li>
+            <li><span>Internet simulado</span><b>203.0.113.0/24</b></li>
+            <li><span>Sede remota</span><b>10.30.0.0/24</b></li>
+          </ul>
+          <p class="muted small">Rangos RFC 5737 reservados para documentación: no se invade espacio de direcciones de terceros.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLUJOS -->
+  <section class="section alt" id="flujos">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">02 · Tránsito</p>
+        <h2>Dónde se decide cada paquete</h2>
+        <p class="section-lead">Siete recorridos reales del laboratorio. Avanza con las flechas del teclado o con
+          los controles; cada paso indica el dispositivo que aplica la regla y el paquete que se genera.</p>
+      </header>
+
+      <div class="flow-layout">
+        <div class="flow-list" id="flow-list" role="tablist" aria-label="Flujos"></div>
+        <div class="flow-stage">
+          <div class="flow-head">
+            <div>
+              <p class="kicker" id="flow-counter">Flujo 1 / 7</p>
+              <h3 id="flow-title">—</h3>
+              <p class="muted" id="flow-goal">—</p>
+            </div>
+            <div class="flow-controls">
+              <button class="ghost" id="flow-prev" type="button" aria-label="Paso anterior">←</button>
+              <span id="flow-step-label">1 / 1</span>
+              <button class="ghost" id="flow-next" type="button" aria-label="Paso siguiente">→</button>
+            </div>
+          </div>
+
+          <ol class="path" id="flow-path" aria-label="Ruta del paquete"></ol>
+
+          <div class="flow-map">
+            <div class="flow-map-head">
+              <h4>Recorrido en la topología</h4>
+              <span class="tiny">vista compacta · el punto es el paquete</span>
+            </div>
+            <svg id="flow-topology" viewBox="0 0 930 300" role="img"
+                 aria-label="Vista compacta de la topología; el dispositivo y el enlace del paso actual quedan resaltados y el paquete se mueve por la ruta."></svg>
+          </div>
+
+          <div class="flow-step" id="flow-step"></div>
+
+          <div class="packet-box">
+            <div class="packet-head">
+              <h4>Paquetes en el cable</h4>
+              <span class="tiny">se acumulan al avanzar</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table packet-table">
+                <thead><tr><th>#</th><th>Origen</th><th>Destino</th><th>Protocolo</th><th>Información</th></tr></thead>
+                <tbody id="packet-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="keyhint">Atajos: <kbd>←</kbd> <kbd>→</kbd> cambian de paso · <kbd>R</kbd> reinicia el flujo</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESCENARIOS -->
+  <section class="section" id="escenarios">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">03 · Pruebas de seguridad</p>
+        <h2>Lo que el simulador demuestra y lo que no</h2>
+        <p class="section-lead">Los diez escenarios conservan la numeración del laboratorio real. La fidelidad se
+          declara: un escenario parcial se reporta como parcial, nunca como detección lograda.</p>
+      </header>
+      <div class="filters" id="scenario-filters" role="group" aria-label="Filtrar escenarios">
+        <button class="chip is-active" data-f="all" type="button">Todos <span>10</span></button>
+        <button class="chip" data-f="completo" type="button">Completos <span>2</span></button>
+        <button class="chip" data-f="parcial" type="button">Parciales <span>5</span></button>
+        <button class="chip" data-f="no" type="button">No demostrables <span>3</span></button>
+      </div>
+      <div class="scenario-grid" id="scenario-grid"></div>
+    </div>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section class="section alt" id="configuracion">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">04 · Configuración</p>
+        <h2>El diseño en la CLI</h2>
+        <p class="section-lead">Los once archivos que se pegan en Packet Tracer, más la tabla de servidores.
+          Se leen directamente de <code>network/packet-tracer/configs/</code>: no hay copias que puedan desincronizarse.</p>
+      </header>
+      <div class="config-layout">
+        <div class="config-list" id="config-list" role="tablist" aria-label="Archivos de configuración"></div>
+        <div class="config-view">
+          <div class="config-head">
+            <div>
+              <h3 id="config-title">R-CORE.cfg</h3>
+              <p class="muted small" id="config-note">—</p>
+            </div>
+            <div class="config-actions">
+              <a class="ghost" id="config-download" href="#" download>Descargar</a>
+              <button class="ghost" id="config-copy" type="button">Copiar</button>
+            </div>
+          </div>
+          <pre class="code" id="config-code" tabindex="0"><code>Selecciona un archivo…</code></pre>
+          <p class="config-status" id="config-status"></p>
+        </div>
+      </div>
+      <p class="note">Las credenciales de los archivos son de laboratorio y están documentadas como tales.
+        No se reutilizan en ningún servicio real ni se publican fuera del simulador.</p>
+    </div>
+  </section>
+
+  <!-- VERIFICACIÓN -->
+  <section class="section" id="verificacion">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">05 · Evidencia</p>
+        <h2>51 pruebas antes de decir «funciona»</h2>
+        <p class="section-lead">Cada fila se marca sólo con la captura correspondiente. El avance se guarda en este
+          navegador, no en el repositorio: la evidencia real vive en <code>evidence/pt-&lt;fecha&gt;/</code>.</p>
+      </header>
+      <div class="progress-card">
+        <div class="progress-top">
+          <span id="check-count">0 / 51 verificadas</span>
+          <span class="tiny" id="check-note">Sin marcar todavía</span>
+        </div>
+        <div class="bar"><i id="check-bar" style="width:0%"></i></div>
+        <div class="progress-actions">
+          <button class="ghost" id="check-reset" type="button">Reiniciar marcas</button>
+          <span class="tiny">Las marcas no sustituyen la captura de pantalla.</span>
+        </div>
+      </div>
+      <div id="verification-blocks">
+        <p class="loading">Cargando las pruebas desde <code>VERIFICACION_PT.md</code>…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section closing">
+    <div class="wrap closing-inner">
+      <div>
+        <p class="kicker">Alcance declarado</p>
+        <h2>Un simulador no es un laboratorio real</h2>
+        <p>Packet Tracer no ejecuta pfSense, Wazuh, Suricata ni Shuffle, ni tampoco exploits. Lo que se demuestra
+          —segmentación, política, enrutamiento, NAT, túnel y evidencia de intentos— es real dentro del simulador.
+          Lo que no, se declara como limitación en el informe.</p>
+      </div>
+      <ul class="doc-links">
+        <li><a href="../network/packet-tracer/DISENO_PT.md">Diseño PT</a><span>Correspondencia real → simulado</span></li>
+        <li><a href="../network/packet-tracer/GUIA_CONSTRUCCION.md">Guía de construcción</a><span>15 pasos, ≈4 h 45 min</span></li>
+        <li><a href="../network/packet-tracer/ESCENARIOS_PT.md">Escenarios PT</a><span>Fidelidad y límites</span></li>
+        <li><a href="README.md">Cómo ejecutar esta web</a><span>Sin build, sin CDN</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>SENTINEL LAB · Proyecto final, Ingeniería en TI y Ciberseguridad · Universidad Autónoma de Querétaro</p>
+    <p class="tiny">Topología de laboratorio sobre rangos RFC 5737 · Sin datos reales de terceros</p>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# =============================================================
+# SENTINEL LAB — Reglas locales de Suricata
+# Rango reservado: 1000100–1000199
+# Validar con: suricata -T -c /usr/local/etc/suricata/suricata.yaml
+# =============================================================
+
+# Deteccion de escaneo SYN (complementa ET Open)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"SENTINEL SYN scan detectado"; flags:S; threshold: type both, track by_src, count 30, seconds 10; sid:1000101; rev:1; classtype:attempted-recon; metadata:mitre_tactic Discovery, mitre_technique T1046;)
+
+# Acceso a ruta administrativa desde VLAN no autorizada
+alert tcp $HOME_NET any -> $HOME_NET any (msg:"SENTINEL acceso a panel admin desde VLAN no autorizada"; flow:to_server,established; content:"/admin"; http_uri; sid:1000102; rev:1; classtype:attempted-admin;)
+
+# Intento de acceso a metadata cloud (no tiene uso legitimo en el laboratorio)
+alert tcp $HOME_NET any -> 169.254.169.254 any (msg:"SENTINEL intento de acceso a metadata cloud"; sid:1000103; rev:1; classtype:attempted-recon;)

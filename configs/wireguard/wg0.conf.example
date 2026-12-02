@@ -1,0 +1,13 @@
+# SENTINEL LAB — WireGuard (plantilla; sin llaves reales)
+[Interface]
+Address = 10.99.0.2/24
+PrivateKey = <CONTENIDO_DE_wg-cloud.key>
+MTU = 1420
+
+[Peer]
+PublicKey = <CONTENIDO_DE_wg-local.pub>
+PresharedKey = <CONTENIDO_DE_wg.psk>
+Endpoint = <IP_PUBLICA_LABORATORIO>:51820
+# Solo lo necesario: nunca 0.0.0.0/0 ni 10.20.0.0/16 completo
+AllowedIPs = 10.99.0.1/32, 10.20.10.0/24, 10.20.60.0/24
+PersistentKeepalive = 25

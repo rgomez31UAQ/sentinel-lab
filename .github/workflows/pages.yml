@@ -1,0 +1,76 @@
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'network/packet-tracer/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar el sitio
+        run: |
+          set -euo pipefail
+          mkdir -p _site/web _site/network
+          cp -r web/. _site/web/
+          cp -r network/packet-tracer _site/network/packet-tracer
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="es">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta http-equiv="refresh" content="0; url=web/">
+            <title>SENTINEL LAB</title>
+            <style>
+              :root { color-scheme: dark; }
+              body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+                     background: #070b0e; color: #e6eef2;
+                     font-family: ui-monospace, Menlo, Consolas, monospace; }
+              a { color: #3ce08c; }
+              p { font-size: .8rem; color: #6f8794; text-align: center; }
+            </style>
+          </head>
+          <body>
+            <div>
+              <h1>SENTINEL LAB</h1>
+              <p>Abriendo <a href="web/">la topología interactiva</a>…</p>
+            </div>
+          </body>
+          </html>
+          HTML
+          touch _site/.nojekyll
+          du -sh _site
+          find _site -maxdepth 2 -type d | sort
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir artefacto
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Desplegar
+        id: deployment
+        uses: actions/deploy-pages@v4

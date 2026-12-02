@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant K as Kali (ATTACK-LAB)
+  participant P as pfSense + Suricata
+  participant T as Objetivo (TARGET-LAB)
+  participant W as Wazuh
+  participant S as Shuffle
+  participant A as Analista
+  K->>P: Trafico de ataque
+  P->>P: Inspeccion y firma
+  P->>W: EVE JSON (514)
+  T->>W: Logs de agente (1514)
+  W->>W: Decoders + reglas + correlacion
+  W->>W: Alerta nivel >= 10
+  W->>S: Webhook (3001)
+  S->>S: Allowlist + circuit breaker
+  S->>P: Bloquear IP (TTL 60 min)
+  S->>A: Ticket con IOCs y estado real
+  A->>W: Investigacion y cierre
+  W-->>A: Evidencia preservada

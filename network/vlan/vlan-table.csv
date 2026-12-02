@@ -1,0 +1,10 @@
+vlan,nombre,red,gateway,mascara,dhcp,equipos_estimados,funcion,justificacion
+10,MANAGEMENT,10.20.10.0/24,10.20.10.1,/24,No,8,Administracion de hipervisor y equipos de red,Plano de control aislado de usuarios
+20,CORPORATE,10.20.20.0/24,10.20.20.1,/24,Si,25,Red de usuarios simulada,Representa el usuario normal y el origen de un posible compromiso
+30,DMZ,10.20.30.0/24,10.20.30.1,/24,No,6,Servicios expuestos de forma controlada,Evita pivoteo desde un servicio comprometido
+40,ATTACK-LAB,10.20.40.0/24,10.20.40.1,/24,Si,5,Estacion ofensiva,El atacante solo alcanza el objetivo
+50,TARGET-LAB,10.20.50.0/24,10.20.50.1,/24,No,8,Objetivos vulnerables,Contencion de riesgo y reproducibilidad de evidencia
+60,SOC-MONITORING,10.20.60.0/24,10.20.60.1,/24,No,10,SIEM IDS y SOAR,Protege la evidencia y la telemetria
+70,IOT,10.20.70.0/24,10.20.70.1,/24,Si,10,Dispositivos IoT simulados,Segmento de menor confianza
+80,GUEST,10.20.80.0/24,10.20.80.1,/24,Si,20,Invitados,Aislamiento de invitados en tres capas
+90,BACKUP,10.20.90.0/24,10.20.90.1,/24,No,4,Respaldos,Proteccion contra ransomware y error humano

@@ -1,0 +1,27 @@
+origen,destino,puertos,accion,log,justificacion
+MGMT,CORPORATE,22,permitir,si,Administracion de clientes
+MGMT,DMZ,443,permitir,si,Administracion del proxy
+MGMT,SOC,443;3001,permitir,si,Dashboard y Shuffle
+MGMT,BACKUP,22;873,permitir,si,Respaldo
+MGMT,WAN,80;443;53,permitir,no,Actualizaciones
+MGMT,ATTACK-LAB,any,denegar,si,Separacion de administracion y laboratorio
+CORPORATE,DMZ,80;443,permitir,si,Servicios publicados
+CORPORATE,WAN,80;443,permitir,no,Internet
+CORPORATE,BACKUP,any,denegar,si,Proteccion del respaldo
+DMZ,SOC,1514;1515,permitir,si,Agente Wazuh
+DMZ,CORPORATE,any,denegar,si,Sin pivoteo desde DMZ
+ATTACK-LAB,TARGET-LAB,3000;80;443,permitir,si,Solo durante escenario
+ATTACK-LAB,MGMT,any,denegar,si,Aislamiento del atacante
+ATTACK-LAB,SOC,any,denegar,si,Aislamiento del SIEM
+ATTACK-LAB,WAN,80;443,permitir,no,Actualizacion de herramientas
+TARGET-LAB,SOC,1514;1515;514,permitir,si,Telemetria
+TARGET-LAB,WAN,any,denegar,si,Sin Internet por diseno
+SOC,MGMT,22,permitir,si,Administracion
+SOC,WAN,80;443,permitir,no,Actualizaciones
+SOC,ATTACK-LAB,any,denegar,si,El SOC no inicia hacia segmentos
+IOT,WAN,80;443;53,permitir,no,Solo Internet
+IOT,RFC1918,any,denegar,si,Aislamiento
+GUEST,WAN,80;443;53,permitir,no,Solo Internet
+GUEST,RFC1918,any,denegar,si,Aislamiento en tres capas
+BACKUP,WAN,any,denegar,si,El respaldo no inicia conexiones
+BACKUP,CORPORATE,any,denegar,si,Proteccion del respaldo

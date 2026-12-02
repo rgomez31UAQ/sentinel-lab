@@ -1,0 +1,15 @@
+flowchart TD
+  D["Deteccion"] --> T{"Triaje inicial"}
+  T -->|"Falso positivo"| FP["Cerrar + ajustar regla"]
+  T -->|"Verdadero positivo"| SEV["Ajustar severidad por contexto"]
+  SEV --> SCOPE["Determinar alcance"]
+  SCOPE --> CONT{"Compromiso confirmado?"}
+  CONT -->|No| MON["Monitorear + cerrar"]
+  CONT -->|Si| CONTAIN["Contener: bloquear IP / aislar host"]
+  CONTAIN --> EV["Preservar evidencia"]
+  EV --> ERAD["Erradicar: parche / reinstalar"]
+  ERAD --> REC["Recuperar servicio"]
+  REC --> LESS["Lecciones + reglas nuevas"]
+  LESS --> CLOSE["Cierre documentado"]
+  FP --> CLOSE
+  MON --> CLOSE

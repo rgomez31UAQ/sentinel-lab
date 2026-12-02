@@ -1,0 +1,19 @@
+digraph hibrido {
+  rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eef3fb", fontname="Helvetica", fontsize=9];
+  subgraph cluster_local { label="Sitio local"; style=dashed; color="#9e9e9e";
+    M [label="MGMT\n10.20.10.0/24"]; C [label="CORPORATE\n10.20.20.0/24"]; S [label="SOC\n10.20.60.0/24"];
+    PF [label="pfSense\nWireGuard 10.99.0.1", fillcolor="#fde8e8"];
+    M -> PF; C -> PF; S -> PF;
+  }
+  subgraph cluster_oci { label="OCI Always Free"; style=dashed; color="#9e9e9e";
+    WG [label="WireGuard\n10.99.0.2", fillcolor="#fff8e1"];
+    NG [label="Nginx/Caddy\nTLS 443"]; APP [label="App demo"]; FW [label="ufw + fail2ban"];
+    WG -> NG -> APP; WG -> FW;
+  }
+  PF -> WG [label="UDP 51820\ntunel 10.99.0.0/24", penwidth=2];
+  NET [label="Internet", shape=ellipse, fillcolor="#ffffff"];
+  NET -> NG [label="443/tcp"];
+  M -> WG [label="22 restringido", style=dashed];
+  WG -> C [label="PROHIBIDO", color=red, fontcolor=red, style=dashed];
+  WG -> S [label="PROHIBIDO", color=red, fontcolor=red, style=dashed];
+}

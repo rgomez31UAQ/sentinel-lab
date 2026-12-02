@@ -1,0 +1,16 @@
+digraph vlan {
+  rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#e3f2fd", fontname="Helvetica", fontsize=9];
+  R [label="10.20.0.0/16", fillcolor="#ffe082"];
+  V10 [label="VLAN 10 MGMT\n10.20.10.0/24"]; V20 [label="VLAN 20 CORPORATE\n10.20.20.0/24"];
+  V30 [label="VLAN 30 DMZ\n10.20.30.0/24"]; V40 [label="VLAN 40 ATTACK-LAB\n10.20.40.0/24"];
+  V50 [label="VLAN 50 TARGET-LAB\n10.20.50.0/24"]; V60 [label="VLAN 60 SOC\n10.20.60.0/24"];
+  V70 [label="VLAN 70 IOT\n10.20.70.0/24"]; V80 [label="VLAN 80 GUEST\n10.20.80.0/24"];
+  V90 [label="VLAN 90 BACKUP\n10.20.90.0/24"];
+  R -> {V10 V20 V30 V40 V50 V60 V70 V80 V90};
+  node [shape=note, fillcolor="#f5f5f5", fontsize=8];
+  V10 -> n10 [label=".1 gateway"]; V20 -> n20 [label="DHCP .100-.199"];
+  V30 -> n30 [label=".1 gateway"]; V40 -> n40 [label="DHCP .100-.150"];
+  V50 -> n50 [label="estatico"]; V60 -> n60 [label=".1 gateway"];
+  V70 -> n70 [label="DHCP .100-.150"]; V80 -> n80 [label="DHCP .100-.199"];
+  V90 -> n90 [label=".1 gateway"];
+}

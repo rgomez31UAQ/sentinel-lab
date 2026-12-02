@@ -1,0 +1,33 @@
+# Secretos y credenciales
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+id_rsa
+id_ed25519
+*.p12
+*.pfx
+secrets/
+vault.yml
+
+# Evidencias pesadas
+*.pcap
+*.pcapng
+*.qcow2
+*.vmdk
+*.iso
+*.ova
+evidence/**/*.raw
+
+# Repositorios de terceros (se clonan, no se versionan)
+research/repositorios/*/
+!research/repositorios/*.md
+
+# Salidas temporales
+*.log
+*.tmp
+__pycache__/
+*.pyc
+node_modules/
+.venv/

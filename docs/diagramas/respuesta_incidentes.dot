@@ -1,0 +1,12 @@
+digraph ir {
+  rankdir=TB; node [shape=box, style="rounded,filled", fillcolor="#eef3fb", fontname="Helvetica", fontsize=9];
+  D [label="Deteccion"]; T [label="Triaje", shape=diamond, fillcolor="#fff8e1"];
+  FP [label="Falso positivo\ncerrar + ajustar regla"]; SEV [label="Ajustar severidad\npor contexto"];
+  SCOPE [label="Determinar alcance"]; CONT [label="Compromiso?", shape=diamond, fillcolor="#fff8e1"];
+  MON [label="Monitorear y cerrar"]; CONTAIN [label="Contener\nbloquear / aislar"];
+  EV [label="Preservar evidencia"]; ERAD [label="Erradicar\nparche / reinstalar"];
+  REC [label="Recuperar servicio"]; LESS [label="Lecciones\nnuevas reglas"]; CLOSE [label="Cierre documentado", fillcolor="#c8e6c9"];
+  D -> T; T -> FP; T -> SEV; SEV -> SCOPE; SCOPE -> CONT;
+  CONT -> MON; CONT -> CONTAIN; CONTAIN -> EV -> ERAD -> REC -> LESS -> CLOSE;
+  FP -> CLOSE; MON -> CLOSE;
+}

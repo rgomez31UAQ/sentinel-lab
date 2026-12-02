@@ -1,0 +1,8 @@
+alias,tipo,contenido,uso
+RFC1918,network_group,"10.0.0.0/8;172.16.0.0/12;192.168.0.0/16",Bloqueo generico de redes privadas
+LAB_NETS,network_group,"10.20.10.0/24;10.20.20.0/24;10.20.30.0/24;10.20.40.0/24;10.20.50.0/24;10.20.60.0/24;10.20.70.0/24;10.20.80.0/24;10.20.90.0/24",Reglas de aislamiento
+SOC_HOSTS,hosts,"10.20.60.10;10.20.60.20",Destinos de telemetria
+TARGET_HOSTS,hosts,"10.20.50.20;10.20.50.30;10.20.50.40",Objetivos por escenario
+MGMT_NET,network,"10.20.10.0/24",Origen administrativo
+PROTECTED,hosts,"10.20.10.1;10.20.20.1;10.20.50.1;10.20.60.1;10.20.60.10;10.20.60.20;10.20.10.5;10.20.10.10",Infraestructura que nunca se bloquea
+soar_blocklist,hosts,"",La llena Shuffle con TTL de 60 min

@@ -1,0 +1,19 @@
+digraph soc {
+  rankdir=LR; node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=9];
+  K [label="Kali\nATTACK-LAB", fillcolor="#ffe0b2"];
+  P [label="pfSense + Suricata", fillcolor="#fde8e8"];
+  T [label="Objetivo\nTARGET-LAB", fillcolor="#ffcdd2"];
+  W [label="Wazuh\nmanager + indexer", fillcolor="#c8e6c9"];
+  S [label="Shuffle SOAR", fillcolor="#c8e6c9"];
+  A [label="Analista / ticket", shape=note, fillcolor="#fff8e1"];
+  K -> P [label="1 ataque"];
+  P -> P [label="2 inspeccion"];
+  P -> W [label="3 EVE JSON (514)"];
+  T -> W [label="4 logs agente (1514)"];
+  W -> W [label="5 correlacion"];
+  W -> S [label="6 webhook (3001)"];
+  S -> S [label="7 allowlist / breaker"];
+  S -> P [label="8 bloqueo TTL", style=dashed];
+  S -> A [label="9 ticket"];
+  A -> W [label="10 investigacion", style=dashed];
+}
