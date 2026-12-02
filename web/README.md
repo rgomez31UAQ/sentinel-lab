@@ -12,6 +12,8 @@ política ni puertos.
 
 ## Cómo ejecutarla
 
+**En línea:** <https://rgomez31uaq.github.io/sentinel-lab/>
+
 La página lee los `.cfg` y `VERIFICACION_PT.md` con `fetch`, así que necesita un servidor
 estático. Desde la raíz del repositorio:
 

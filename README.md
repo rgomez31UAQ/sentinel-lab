@@ -4,6 +4,9 @@
 Universidad Autónoma de Querétaro — Facultad de Informática
 Ingeniería en Tecnologías de la Información y Ciberseguridad
 
+**Sitio publicado:** <https://rgomez31uaq.github.io/sentinel-lab/>
+Topología interactiva, flujos de paquetes, búsqueda global y las 51 pruebas de verificación.
+
 ---
 
 ## Estado del proyecto
